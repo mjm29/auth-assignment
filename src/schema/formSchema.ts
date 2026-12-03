@@ -36,7 +36,7 @@ export const signUpSchema = z
       .email("Enter a valid email."),
     password: z
       .string()
-      .min(6, "Password must be 6 characters or more")
+      .min(8, "Password must be 8 characters or more")
       .max(32, "Password must be at most 32 characters")
       .regex(
         /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%&*-])[A-Za-z\d!@#$%&*-]{8,}$/,
