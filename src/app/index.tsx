@@ -1,17 +1,47 @@
-import { Text, View, StyleSheet } from "react-native";
+import { useEffect, useState } from "react";
+
+// StatusBar controls the top status bar; StyleSheet creates the style object below
+import { StatusBar, StyleSheet } from "react-native";
+
+// Provides safe-area insets so content avoids notches/home indicators
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+
+// Session type describes the Supabase auth session (user + tokens)
+import type { Session } from "@supabase/supabase-js";
+import AuthForm from "../components/AuthForm";
+import ProtectedScreen from "../components/ProtectedScreen";
+import { supabase } from "../lib/supabase";
 
 export default function Index() {
+  // Holds the current Supabase session; null = not signed in
+  const [session, setSession] = useState<Session | null>(null);
+
+  // Sets up auth state tracking once on mount
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setSession(data.session));
+    const { data: listener } = supabase.auth.onAuthStateChange(
+      (_event, nextSession) => setSession(nextSession),
+    );
+
+    return () => listener.subscription.unsubscribe();
+  }, []);
+
   return (
-    <View style={styles.container}>
-      <Text>Edit src/app/index.tsx to edit this screen.</Text>
-    </View>
+    <SafeAreaProvider>
+      <SafeAreaView style={styles.container}>
+        <StatusBar barStyle="dark-content" />
+        {/* If a user is signed in show the protected screen, otherwise the auth form */}
+        {session?.user ? <ProtectedScreen user={session.user} /> : <AuthForm />}
+      </SafeAreaView>
+    </SafeAreaProvider>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
+    flex: 1, // Fill the entire screen
+    backgroundColor: "#F3F4F6", // Light gray background
+    alignItems: "center", // Center children horizontally
+    justifyContent: "center", // Center children vertically
   },
 });
