@@ -19,7 +19,7 @@ import {
     signUpSchema,
     type SignUpForm,
 } from "../schema/formSchema";
-import { supabase } from "../utils/supabase";
+import { supabase } from "../lib/supabase";
 
 type AuthMode = "sign-in" | "sign-up";
 type CombinedAuthForm = SignUpForm;
