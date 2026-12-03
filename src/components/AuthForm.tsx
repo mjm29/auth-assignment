@@ -3,23 +3,23 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import {
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+    Alert,
+    KeyboardAvoidingView,
+    Platform,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { supabase } from "../lib/supabase";
 import {
-  signInSchema,
-  signUpSchema,
-  type SignUpForm,
+    signInSchema,
+    signUpSchema,
+    type SignUpForm,
 } from "../schema/formSchema";
+import { supabase } from "../utils/supabase";
 
 type AuthMode = "sign-in" | "sign-up";
 type CombinedAuthForm = SignUpForm;

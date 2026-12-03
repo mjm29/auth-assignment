@@ -10,7 +10,7 @@ import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import type { Session } from "@supabase/supabase-js";
 import AuthForm from "../components/AuthForm";
 import ProtectedScreen from "../components/ProtectedScreen";
-import { supabase } from "../lib/supabase";
+import { supabase } from "../utils/supabase";
 
 export default function Index() {
   // Holds the current Supabase session; null = not signed in
