@@ -369,7 +369,7 @@ export default function AuthForm() {
     </View>
   );
 }
-
+//Using AI to fix design styles for the UI
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
