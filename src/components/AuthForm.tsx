@@ -1,6 +1,6 @@
 import { globalStyles } from "@/styles/globalStyles";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import {
     Alert,
@@ -11,9 +11,9 @@ import {
     Text,
     TextInput,
     TouchableOpacity,
+    useWindowDimensions,
     View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import {
     signInSchema,
     signUpSchema,
@@ -38,6 +38,14 @@ export default function AuthForm() {
 
   const isSignUp = mode === "sign-up";
 
+  // Responsive sizing: tighter spacing on small phones, roomier card on tablets/web
+  const { width } = useWindowDimensions();
+  const isCompact = width < 360;
+  const isWide = width >= 768;
+  const screenPadding = isCompact ? 16 : isWide ? 40 : 24;
+  const cardPadding = isCompact ? 20 : isWide ? 40 : 28;
+  const titleSize = isCompact ? 24 : isWide ? 30 : 26;
+
   const {
     control,
     handleSubmit,
@@ -49,10 +57,12 @@ export default function AuthForm() {
     mode: "onBlur",
   });
 
-  useEffect(() => {
+  // Switch between sign-in and sign-up, clearing the form and focus state
+  const switchMode = (next: AuthMode) => {
+    setMode(next);
     reset(EMPTY_VALUES);
     setFocusedField(null);
-  }, [isSignUp, reset]);
+  };
 
   const hasErrors = Object.keys(errors).length > 0;
 
@@ -81,7 +91,7 @@ export default function AuthForm() {
           "Confirm your email",
           "Check your inbox to verify your account, then sign in.",
         );
-        setMode("sign-in");
+        switchMode("sign-in");
       }
       // If email confirmation is disabled in Supabase, authData.session is
       // returned immediately and AuthContext updates session automatically.
@@ -99,25 +109,33 @@ export default function AuthForm() {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={["bottom"]}>
+    <View style={styles.screen}>
       <KeyboardAvoidingView
         style={styles.keyboardAvoidingView}
         behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
         <ScrollView
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={[
+            styles.scrollContent,
+            { paddingHorizontal: screenPadding },
+          ]}
           keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
         >
-          <View style={globalStyles.formContainer}>
-            {isSignUp && <Text style={styles.eyebrow}>GET STARTED</Text>}
-            <Text style={styles.title}>
-              {isSignUp ? "Create your account" : "Sign In"}
-            </Text>
-            {isSignUp && (
-              <Text style={styles.subtitle}>
-                Enter your details below to get started.
+          <View style={[globalStyles.formContainer, { padding: cardPadding }]}>
+            <View style={styles.header}>
+              <Text style={styles.eyebrow}>
+                {isSignUp ? "GET STARTED" : "WELCOME BACK"}
               </Text>
-            )}
+              <Text style={[styles.title, { fontSize: titleSize }]}>
+                {isSignUp ? "Create your account" : "Sign in to your account"}
+              </Text>
+              <Text style={styles.subtitle}>
+                {isSignUp
+                  ? "Enter your details below to get started."
+                  : "Enter your email and password to continue."}
+              </Text>
+            </View>
 
             {isSignUp && (
               <View style={globalStyles.fieldContainer}>
@@ -308,25 +326,28 @@ export default function AuthForm() {
                   : "Don't have an account?"}
               </Text>
               <TouchableOpacity
-                onPress={() => setMode(isSignUp ? "sign-in" : "sign-up")}
+                onPress={() => switchMode(isSignUp ? "sign-in" : "sign-up")}
+                hitSlop={8}
                 activeOpacity={0.7}
                 accessibilityRole="button"
               >
                 <Text style={styles.switchLink}>
-                  {isSignUp ? "Sign in" : "SIGN UP"}
+                  {isSignUp ? "Sign in" : "Sign up"}
                 </Text>
               </TouchableOpacity>
             </View>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
+  screen: {
     flex: 1,
+    // Parent centers its children, so stretch explicitly to get full width
+    alignSelf: "stretch",
     backgroundColor: "#F5F7FB",
   },
   keyboardAvoidingView: {
@@ -335,8 +356,11 @@ const styles = StyleSheet.create({
   scrollContent: {
     flexGrow: 1,
     justifyContent: "center",
-    paddingHorizontal: 24,
     paddingVertical: 32,
+  },
+  header: {
+    alignItems: "center",
+    marginBottom: 28,
   },
   eyebrow: {
     marginBottom: 8,
@@ -347,15 +371,15 @@ const styles = StyleSheet.create({
   },
   title: {
     color: "#172B4D",
-    fontSize: 28,
     fontWeight: "700",
+    textAlign: "center",
   },
   subtitle: {
     marginTop: 8,
-    marginBottom: 24,
     color: "#667085",
     fontSize: 15,
     lineHeight: 22,
+    textAlign: "center",
   },
   helperText: {
     marginTop: 7,
@@ -367,8 +391,12 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
+    flexWrap: "wrap",
     gap: 6,
-    marginTop: 22,
+    marginTop: 24,
+    paddingTop: 20,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: "#E4E7EC",
   },
   switchText: {
     color: "#667085",
