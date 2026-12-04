@@ -44,7 +44,7 @@ export const signUpSchema = z
       ),
     confirmPassword: z.string(),
   })
-  .refine((data) => data.confirmPassword == data.password, {
+  .refine((data) => data.confirmPassword === data.password, {
     error: "Confirm password doesn't match password",
     path: ["confirmPassword"],
   });

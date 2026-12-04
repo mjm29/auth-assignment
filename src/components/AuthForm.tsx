@@ -1,8 +1,9 @@
 import { globalStyles } from "@/styles/globalStyles";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import {
+    ActivityIndicator,
     Alert,
     KeyboardAvoidingView,
     Platform,
@@ -11,9 +12,9 @@ import {
     Text,
     TextInput,
     TouchableOpacity,
+    useWindowDimensions,
     View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import {
     signInSchema,
     signUpSchema,
@@ -35,8 +36,33 @@ export default function AuthForm() {
   const [mode, setMode] = useState<AuthMode>("sign-in");
   const [focusedField, setFocusedField] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+
+  // "Show"/"Hide" button that sits inside the right edge of a password field
+  const renderPasswordToggle = () => (
+    <TouchableOpacity
+      style={styles.passwordToggle}
+      onPress={() => setShowPassword((prev) => !prev)}
+      hitSlop={8}
+      activeOpacity={0.7}
+      accessibilityRole="button"
+      accessibilityLabel={showPassword ? "Hide password" : "Show password"}
+    >
+      <Text style={styles.passwordToggleText}>
+        {showPassword ? "Hide" : "Show"}
+      </Text>
+    </TouchableOpacity>
+  );
 
   const isSignUp = mode === "sign-up";
+
+  // Responsive sizing: tighter spacing on small phones, roomier card on tablets/web
+  const { width } = useWindowDimensions();
+  const isCompact = width < 360;
+  const isWide = width >= 768;
+  const screenPadding = isCompact ? 16 : isWide ? 40 : 24;
+  const cardPadding = isCompact ? 20 : isWide ? 40 : 28;
+  const titleSize = isCompact ? 24 : isWide ? 30 : 26;
 
   const {
     control,
@@ -49,10 +75,13 @@ export default function AuthForm() {
     mode: "onBlur",
   });
 
-  useEffect(() => {
+  // Switch between sign-in and sign-up, clearing the form and focus state
+  const switchMode = (next: AuthMode) => {
+    setMode(next);
     reset(EMPTY_VALUES);
     setFocusedField(null);
-  }, [isSignUp, reset]);
+    setShowPassword(false);
+  };
 
   const hasErrors = Object.keys(errors).length > 0;
 
@@ -81,7 +110,7 @@ export default function AuthForm() {
           "Confirm your email",
           "Check your inbox to verify your account, then sign in.",
         );
-        setMode("sign-in");
+        switchMode("sign-in");
       }
       // If email confirmation is disabled in Supabase, authData.session is
       // returned immediately and AuthContext updates session automatically.
@@ -99,25 +128,33 @@ export default function AuthForm() {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={["bottom"]}>
+    <View style={styles.screen}>
       <KeyboardAvoidingView
         style={styles.keyboardAvoidingView}
         behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
         <ScrollView
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={[
+            styles.scrollContent,
+            { paddingHorizontal: screenPadding },
+          ]}
           keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
         >
-          <View style={globalStyles.formContainer}>
-            {isSignUp && <Text style={styles.eyebrow}>GET STARTED</Text>}
-            <Text style={styles.title}>
-              {isSignUp ? "Create your account" : "Sign In"}
-            </Text>
-            {isSignUp && (
-              <Text style={styles.subtitle}>
-                Enter your details below to get started.
+          <View style={[globalStyles.formContainer, { padding: cardPadding }]}>
+            <View style={styles.header}>
+              <Text style={styles.eyebrow}>
+                {isSignUp ? "GET STARTED" : "WELCOME BACK"}
               </Text>
-            )}
+              <Text style={[styles.title, { fontSize: titleSize }]}>
+                {isSignUp ? "Create your account" : "Sign in to your account"}
+              </Text>
+              <Text style={styles.subtitle}>
+                {isSignUp
+                  ? "Enter your details below to get started."
+                  : "Enter your email and password to continue."}
+              </Text>
+            </View>
 
             {isSignUp && (
               <View style={globalStyles.fieldContainer}>
@@ -156,9 +193,7 @@ export default function AuthForm() {
             )}
 
             <View style={globalStyles.fieldContainer}>
-              <Text style={globalStyles.label}>
-                {isSignUp ? "Email address" : "Email"}
-              </Text>
+              <Text style={globalStyles.label}>Email address</Text>
               <Controller
                 control={control}
                 name="email"
@@ -170,9 +205,7 @@ export default function AuthForm() {
                         globalStyles.inputFieldFocused,
                       errors.email && globalStyles.error,
                     ]}
-                    placeholder={
-                      isSignUp ? "jane@example.com" : "example@gmail.com"
-                    }
+                    placeholder="you@example.com"
                     placeholderTextColor="#8A94A6"
                     value={value}
                     onChangeText={onChange}
@@ -196,37 +229,43 @@ export default function AuthForm() {
 
             <View style={globalStyles.fieldContainer}>
               <Text style={globalStyles.label}>Password</Text>
-              <Controller
-                control={control}
-                name="password"
-                render={({ field: { onChange, onBlur, value } }) => (
-                  <TextInput
-                    style={[
-                      globalStyles.inputField,
-                      focusedField === "password" &&
-                        globalStyles.inputFieldFocused,
-                      errors.password && globalStyles.error,
-                    ]}
-                    placeholder={isSignUp ? "Create a password" : "password"}
-                    placeholderTextColor="#8A94A6"
-                    value={value}
-                    onChangeText={onChange}
-                    onFocus={() => setFocusedField("password")}
-                    onBlur={onBlur}
-                    secureTextEntry
-                    autoCapitalize="none"
-                    autoComplete={
-                      isSignUp ? "new-password" : "current-password"
-                    }
-                    textContentType={isSignUp ? "newPassword" : "password"}
-                    returnKeyType={isSignUp ? "next" : "done"}
-                    onSubmitEditing={
-                      !isSignUp ? () => handleSubmit(onSubmit)() : undefined
-                    }
-                    accessibilityLabel="Password"
-                  />
-                )}
-              />
+              <View style={styles.passwordWrapper}>
+                <Controller
+                  control={control}
+                  name="password"
+                  render={({ field: { onChange, onBlur, value } }) => (
+                    <TextInput
+                      style={[
+                        globalStyles.inputField,
+                        styles.passwordInput,
+                        focusedField === "password" &&
+                          globalStyles.inputFieldFocused,
+                        errors.password && globalStyles.error,
+                      ]}
+                      placeholder={
+                        isSignUp ? "Create a password" : "Enter your password"
+                      }
+                      placeholderTextColor="#8A94A6"
+                      value={value}
+                      onChangeText={onChange}
+                      onFocus={() => setFocusedField("password")}
+                      onBlur={onBlur}
+                      secureTextEntry={!showPassword}
+                      autoCapitalize="none"
+                      autoComplete={
+                        isSignUp ? "new-password" : "current-password"
+                      }
+                      textContentType={isSignUp ? "newPassword" : "password"}
+                      returnKeyType={isSignUp ? "next" : "done"}
+                      onSubmitEditing={
+                        !isSignUp ? () => handleSubmit(onSubmit)() : undefined
+                      }
+                      accessibilityLabel="Password"
+                    />
+                  )}
+                />
+                {renderPasswordToggle()}
+              </View>
               {errors.password ? (
                 <Text style={globalStyles.errorText}>
                   {errors.password.message}
@@ -244,33 +283,37 @@ export default function AuthForm() {
             {isSignUp && (
               <View style={globalStyles.fieldContainer}>
                 <Text style={globalStyles.label}>Confirm password</Text>
-                <Controller
-                  control={control}
-                  name="confirmPassword"
-                  render={({ field: { onChange, onBlur, value } }) => (
-                    <TextInput
-                      style={[
-                        globalStyles.inputField,
-                        focusedField === "confirmPassword" &&
-                          globalStyles.inputFieldFocused,
-                        errors.confirmPassword && globalStyles.error,
-                      ]}
-                      placeholder="Enter your password again"
-                      placeholderTextColor="#8A94A6"
-                      value={value}
-                      onChangeText={onChange}
-                      onFocus={() => setFocusedField("confirmPassword")}
-                      onBlur={onBlur}
-                      secureTextEntry
-                      autoCapitalize="none"
-                      autoComplete="new-password"
-                      textContentType="newPassword"
-                      returnKeyType="done"
-                      onSubmitEditing={() => handleSubmit(onSubmit)()}
-                      accessibilityLabel="Confirm password"
-                    />
-                  )}
-                />
+                <View style={styles.passwordWrapper}>
+                  <Controller
+                    control={control}
+                    name="confirmPassword"
+                    render={({ field: { onChange, onBlur, value } }) => (
+                      <TextInput
+                        style={[
+                          globalStyles.inputField,
+                          styles.passwordInput,
+                          focusedField === "confirmPassword" &&
+                            globalStyles.inputFieldFocused,
+                          errors.confirmPassword && globalStyles.error,
+                        ]}
+                        placeholder="Enter your password again"
+                        placeholderTextColor="#8A94A6"
+                        value={value}
+                        onChangeText={onChange}
+                        onFocus={() => setFocusedField("confirmPassword")}
+                        onBlur={onBlur}
+                        secureTextEntry={!showPassword}
+                        autoCapitalize="none"
+                        autoComplete="new-password"
+                        textContentType="newPassword"
+                        returnKeyType="done"
+                        onSubmitEditing={() => handleSubmit(onSubmit)()}
+                        accessibilityLabel="Confirm password"
+                      />
+                    )}
+                  />
+                  {renderPasswordToggle()}
+                </View>
                 {errors.confirmPassword && (
                   <Text style={globalStyles.errorText}>
                     {errors.confirmPassword.message}
@@ -288,8 +331,10 @@ export default function AuthForm() {
               disabled={submitting}
               activeOpacity={0.8}
               accessibilityRole="button"
-              accessibilityLabel={isSignUp ? "Create account" : "Sign In"}
+              accessibilityLabel={isSignUp ? "Create account" : "Sign in"}
+              accessibilityState={{ busy: submitting, disabled: submitting }}
             >
+              {submitting && <ActivityIndicator color="#FFFFFF" size="small" />}
               <Text style={globalStyles.submitButtonText}>
                 {submitting
                   ? isSignUp
@@ -297,7 +342,7 @@ export default function AuthForm() {
                     : "Signing in..."
                   : isSignUp
                     ? "Create account"
-                    : "Sign In"}
+                    : "Sign in"}
               </Text>
             </TouchableOpacity>
 
@@ -308,25 +353,28 @@ export default function AuthForm() {
                   : "Don't have an account?"}
               </Text>
               <TouchableOpacity
-                onPress={() => setMode(isSignUp ? "sign-in" : "sign-up")}
+                onPress={() => switchMode(isSignUp ? "sign-in" : "sign-up")}
+                hitSlop={8}
                 activeOpacity={0.7}
                 accessibilityRole="button"
               >
                 <Text style={styles.switchLink}>
-                  {isSignUp ? "Sign in" : "SIGN UP"}
+                  {isSignUp ? "Sign in" : "Sign up"}
                 </Text>
               </TouchableOpacity>
             </View>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
+  screen: {
     flex: 1,
+    // Parent centers its children, so stretch explicitly to get full width
+    alignSelf: "stretch",
     backgroundColor: "#F5F7FB",
   },
   keyboardAvoidingView: {
@@ -335,8 +383,11 @@ const styles = StyleSheet.create({
   scrollContent: {
     flexGrow: 1,
     justifyContent: "center",
-    paddingHorizontal: 24,
     paddingVertical: 32,
+  },
+  header: {
+    alignItems: "center",
+    marginBottom: 28,
   },
   eyebrow: {
     marginBottom: 8,
@@ -347,15 +398,32 @@ const styles = StyleSheet.create({
   },
   title: {
     color: "#172B4D",
-    fontSize: 28,
     fontWeight: "700",
+    textAlign: "center",
   },
   subtitle: {
     marginTop: 8,
-    marginBottom: 24,
     color: "#667085",
     fontSize: 15,
     lineHeight: 22,
+    textAlign: "center",
+  },
+  passwordWrapper: {
+    position: "relative",
+    justifyContent: "center",
+  },
+  passwordInput: {
+    // Leave room on the right for the Show/Hide toggle
+    paddingRight: 64,
+  },
+  passwordToggle: {
+    position: "absolute",
+    right: 14,
+  },
+  passwordToggleText: {
+    color: "#2767C5",
+    fontSize: 13,
+    fontWeight: "600",
   },
   helperText: {
     marginTop: 7,
@@ -367,8 +435,12 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
+    flexWrap: "wrap",
     gap: 6,
-    marginTop: 22,
+    marginTop: 24,
+    paddingTop: 20,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: "#E4E7EC",
   },
   switchText: {
     color: "#667085",
