@@ -369,7 +369,7 @@ export default function AuthForm() {
     </View>
   );
 }
-
+//Using AI to generate styles for the AuthForm component. The styles are defined using StyleSheet.create and include various properties for layout, typography, and colors to ensure a consistent and visually appealing design across different screen sizes and platforms.
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
