@@ -1,56 +1,38 @@
-# Welcome to your Expo app 👋
+# Auth Assignment
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A React Native (Expo) app with email sign-up and sign-in using Supabase.
 
-## Get started
+## Features
 
-1. Install dependencies
+- Sign up with name, email and password
+- Sign in and stay signed in after closing the app
+- Protected screen with a welcome message and Sign Out button
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Run the app
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Scan the QR code with Expo Go on your phone, or press `a` for Android, `i` for iOS or `w` for web.
 
-### Other setup steps
+## Supabase setup
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+1. Create a project at [supabase.com](https://supabase.com).
+2. Go to **Authentication → Sign In / Providers** and make sure **Email** is enabled.
+3. Go to **Project Settings → API** and copy the **Project URL** and **Publishable key** into `.env`:
 
-## Learn more
+   ```bash
+   EXPO_PUBLIC_SUPABASE_URL=your-project-url
+   EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
+   ```
 
-To learn more about developing your project with Expo, look at the following resources:
+4. No tables needed. Users are stored in Supabase's built-in `auth.users` table, and the name from sign-up is saved as `full_name` in the user's metadata.
+5. If **Confirm email** is on, new users must click the link in their email before signing in.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+The Supabase client is in `src/lib/supabase.ts`. It saves the login session with AsyncStorage so users stay signed in.
 
-## Join the community
+## Test account
 
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+None. Create one on the Sign Up screen (password: 8+ characters, with an uppercase letter, a lowercase letter, a number and a symbol).
