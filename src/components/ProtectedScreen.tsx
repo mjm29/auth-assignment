@@ -40,5 +40,8 @@ const styles = StyleSheet.create({
     backgroundColor: "#DC2626", //red to signal destructive
     color: "white",
     fontWeight: "700",
+    marginTop: 10,
+    padding: 12,
+    borderRadius: 10, //rounded corners
   },
 });
