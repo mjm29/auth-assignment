@@ -4,6 +4,19 @@ This is an [Expo](https://expo.dev) project created with [`create-expo-app`](htt
 
 ## Get started
 
+### Environment setup
+
+Copy the Supabase URL and Publishable Key from your supabase connect feature and add it to .env
+
+Set these values in `.env`:
+
+```text
+EXPO_PUBLIC_SUPABASE_URL=<your-supabase-project-url>
+EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<your-supabase-publishable-key>
+```
+
+Project URL and anon key are stored in .env, excluded through .gitignore, and documented without exposing secrets. Don't commit private secrets or .env 
+
 1. Install dependencies
 
    ```bash
