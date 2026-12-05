@@ -1,5 +1,5 @@
 import type { User } from "@supabase/supabase-js";
-import { StyleSheet, Text, View, Pressable } from "react-native";
+import { StyleSheet, Text, View, Pressable, Alert } from "react-native";
 import {supabase} from "../utils/supabase";
 
 type ProtectedScreenProps = {
@@ -11,7 +11,7 @@ export default function ProtectedScreen({ user }: ProtectedScreenProps) {
     <View style={styles.container}>
       <Text style={styles.title}>Protected Screen</Text>
       <Text style={styles.email}>{user.email}</Text>
-      <Pressable onPress={() => supabase.auth.signOut()}>
+      <Pressable onPress={async () => {const {error} = await supabase.auth.signOut(); if (error) {Alert.alert("Failed to Sign Out", error.message);}}}>
         <Text style={styles.signOut}>Sign Out</Text>
       </Pressable>
     </View>
