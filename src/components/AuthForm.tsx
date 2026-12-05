@@ -12,6 +12,7 @@ import {
     TextInput,
     TouchableOpacity,
     View,
+    ActivityIndicator
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
@@ -59,43 +60,53 @@ export default function AuthForm() {
   const onSubmit = async (data: CombinedAuthForm) => {
     setSubmitting(true);
 
-    if (isSignUp) {
-      const { data: authData, error } = await supabase.auth.signUp({
-        email: data.email.trim(),
-        password: data.password,
-        options: {
-          data: {
-            full_name: data.fullName.trim(),
+    try{
+      if (isSignUp) {
+        const { data: authData, error } = await supabase.auth.signUp({
+          email: data.email.trim(),
+          password: data.password,
+          options: {
+            data: {
+              full_name: data.fullName.trim(),
+            },
           },
-        },
-      });
+        });
+
+        if (error) {
+          Alert.alert("Sign Up Failed", error.message);
+          return;
+        }
+
+        if (!authData.session) {
+          Alert.alert(
+            "Confirm your email",
+            "Check your inbox to verify your account, then sign in.",
+          );
+          setMode("sign-in");
+        }
+        // If email confirmation is disabled in Supabase, authData.session is
+        // returned immediately and AuthContext updates session automatically.
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({
+          email: data.email.trim(),
+          password: data.password,
+        });
+
+        if (error) {
+          Alert.alert("Sign In Failed", error.message);
+        }
+      }
+  } catch(error) {
+    // Show a native alert with the real error message when possible.
+    // The `instanceof Error` check guards against non-Error throws.
+    Alert.alert(
+      "Something went wrong",
+      error instanceof Error ? error.message : "Please try again",
+    );
+  } finally {
+      // Whatever happened (success or failure), release the button lock.
       setSubmitting(false);
-
-      if (error) {
-        Alert.alert("Sign Up Failed", error.message);
-        return;
-      }
-
-      if (!authData.session) {
-        Alert.alert(
-          "Confirm your email",
-          "Check your inbox to verify your account, then sign in.",
-        );
-        setMode("sign-in");
-      }
-      // If email confirmation is disabled in Supabase, authData.session is
-      // returned immediately and AuthContext updates session automatically.
-    } else {
-      const { error } = await supabase.auth.signInWithPassword({
-        email: data.email.trim(),
-        password: data.password,
-      });
-      setSubmitting(false);
-
-      if (error) {
-        Alert.alert("Sign In Failed", error.message);
-      }
-    }
+  }
   };
 
   return (
@@ -290,15 +301,13 @@ export default function AuthForm() {
               accessibilityRole="button"
               accessibilityLabel={isSignUp ? "Create account" : "Sign In"}
             >
-              <Text style={globalStyles.submitButtonText}>
-                {submitting
-                  ? isSignUp
-                    ? "Creating account..."
-                    : "Signing in..."
-                  : isSignUp
-                    ? "Create account"
-                    : "Sign In"}
-              </Text>
+                {submitting ? (
+                    <ActivityIndicator size="small" color="white"/>
+                ) : (
+                  <Text style={globalStyles.submitButtonText}>
+                    {isSignUp ? "Create Account" : "Sign In"}
+                  </Text>
+                )}
             </TouchableOpacity>
 
             <View style={styles.switchPrompt}>

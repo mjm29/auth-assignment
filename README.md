@@ -2,6 +2,15 @@
 
 This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
 
+## Test Accounts
+jaerynfranco@gmail.com
+liamkweeks@gmail.com
+zirco7325@gmail.com
+ngiabao624@gmail.com
+
+## App Description 
+This app demonstrates a complete authentication flow from sign up, sign in, and sign out. Protected screens are only accessible for an authorized user, access is restricted from unauthorized users. Form validation is used for Sign up and Sign in using React Hook Form and Zod.
+
 ## Get started
 
 ### Environment setup
@@ -15,7 +24,7 @@ EXPO_PUBLIC_SUPABASE_URL=<your-supabase-project-url>
 EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<your-supabase-publishable-key>
 ```
 
-Project URL and anon key are stored in .env, excluded through .gitignore, and documented without exposing secrets. Don't commit private secrets or .env 
+Project URL and Publishable Key are stored in .env, excluded through .gitignore, and documented without exposing secrets. Don't commit private secrets or .env 
 
 1. Install dependencies
 
