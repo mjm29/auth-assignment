@@ -1,5 +1,6 @@
 import type { User } from "@supabase/supabase-js";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View, Pressable } from "react-native";
+import {supabase} from "../utils/supabase";
 
 type ProtectedScreenProps = {
   user: User;
@@ -10,6 +11,9 @@ export default function ProtectedScreen({ user }: ProtectedScreenProps) {
     <View style={styles.container}>
       <Text style={styles.title}>Protected Screen</Text>
       <Text style={styles.email}>{user.email}</Text>
+      <Pressable onPress={() => supabase.auth.signOut()}>
+        <Text style={styles.signOut}>Sign Out</Text>
+      </Pressable>
     </View>
   );
 }
@@ -31,5 +35,10 @@ const styles = StyleSheet.create({
   email: {
     fontSize: 15,
     color: "#667085",
+  },
+  signOut: {
+    backgroundColor: "#DC2626", //red to signal destructive
+    color: "white",
+    fontWeight: "700",
   },
 });
